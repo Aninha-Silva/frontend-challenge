@@ -4,3 +4,5 @@ dist/
 .agents/
 playwright-report/
 test-results/
+tsconfig.app.tsbuildinfo
+tsconfig.node.tsbuildinfo

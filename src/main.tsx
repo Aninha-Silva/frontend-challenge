@@ -33,7 +33,7 @@ declare module '@tanstack/react-router' {
 }
 
 async function prepare() {
-  if (import.meta.env.DEV) {
+  if (import.meta.env.DEV || import.meta.env.VITE_MSW === 'true') {
     const { worker } = await import('./mocks/browser')
     return worker.start({ onUnhandledRequest: 'bypass' })
   }

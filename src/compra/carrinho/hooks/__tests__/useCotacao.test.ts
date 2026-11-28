@@ -50,7 +50,7 @@ describe('useCotacao', () => {
     let couponCode: string | null = null
     const { result, rerender } = renderHook(
       ({ code }: { code: string | null }) => useCotacao(code, 1),
-      { wrapper: makeWrapper(), initialProps: { code: null } },
+      { wrapper: makeWrapper(), initialProps: { code: null as string | null } },
     )
     await waitFor(() => expect(result.current.data).toBeDefined())
     expect(mockCotacaoApi).toHaveBeenCalledWith(null)

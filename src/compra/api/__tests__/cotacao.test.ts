@@ -1,6 +1,5 @@
 import { AxiosError } from 'axios'
 import { cotacaoApi } from '../cotacao'
-import type { CotacaoErro } from '../../types/cotacao'
 
 vi.mock('@/lib/axios', () => ({
   default: { get: vi.fn() },
@@ -53,14 +52,14 @@ describe('cotacaoApi', () => {
 
   it('throws CotacaoErro with tipo invalido when API returns 422 with tipo invalido', async () => {
     mockGet.mockRejectedValue(makeAxiosError({ tipo: 'invalido' }))
-    await expect(cotacaoApi('INVALIDO')).rejects.toMatchObject<CotacaoErro>({
+    await expect(cotacaoApi('INVALIDO')).rejects.toMatchObject({
       tipo: 'invalido',
     })
   })
 
   it('throws CotacaoErro with tipo expirado when API returns 422 with tipo expirado', async () => {
     mockGet.mockRejectedValue(makeAxiosError({ tipo: 'expirado' }))
-    await expect(cotacaoApi('EXPIRADO')).rejects.toMatchObject<CotacaoErro>({
+    await expect(cotacaoApi('EXPIRADO')).rejects.toMatchObject({
       tipo: 'expirado',
     })
   })
