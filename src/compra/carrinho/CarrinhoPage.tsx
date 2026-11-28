@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react'
 import { useCupom } from '@/compra/carrinho/hooks/useCupom'
 import { useCotacao } from '@/compra/carrinho/hooks/useCotacao'
 import { CupomInput } from '@/compra/carrinho/components/CupomInput'
@@ -7,14 +8,39 @@ const CART_ITEM_COUNT = 1
 
 export function CarrinhoPage() {
   const { couponCode, setCouponCode } = useCupom()
-  const { data, error, isLoading } = useCotacao(couponCode, CART_ITEM_COUNT)
+
+  // Read localStorage directly so queryCode is correct on the first render (before useCupom's effect)
+  const [queryCode, setQueryCode] = useState<string | null>(() => localStorage.getItem('compra:cupom'))
+
+  const { data, error, isFetching } = useCotacao(queryCode, CART_ITEM_COUNT)
+
+  // When cotacao responds without error, confirm the pending action.
+  // isFetching (not isLoading) ensures we wait for the in-flight fetch even when cached data exists,
+  // preventing premature removal confirmation when the refetch is aborted.
+  useEffect(() => {
+    if (isFetching || error) return
+    if (data?.cupom?.code && queryCode && !couponCode) {
+      // Apply confirmed: persist the coupon code
+      setCouponCode(queryCode)
+    } else if (!data?.cupom && queryCode === null && couponCode !== null) {
+      // Remove confirmed: clear the coupon code
+      setCouponCode(null)
+    }
+  }, [isFetching, error, data, queryCode, couponCode, setCouponCode])
+
+  // When cotacao returns a CotacaoErro: clear localStorage so stale code is not persisted
+  useEffect(() => {
+    if (error && 'tipo' in error && couponCode !== null) {
+      setCouponCode(null)
+    }
+  }, [error, couponCode, setCouponCode])
 
   function handleApply(code: string) {
-    setCouponCode(code)
+    setQueryCode(code)
   }
 
   function handleRemove() {
-    setCouponCode(null)
+    setQueryCode(null)
   }
 
   return (
@@ -23,7 +49,7 @@ export function CarrinhoPage() {
 
       <CupomInput
         couponCode={couponCode}
-        isLoading={isLoading}
+        isLoading={isFetching}
         error={error as CotacaoErro | Error | null}
         onApply={handleApply}
         onRemove={handleRemove}

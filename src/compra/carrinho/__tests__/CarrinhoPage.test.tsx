@@ -10,7 +10,7 @@ vi.mock('../../carrinho/hooks/useCotacao', () => ({
   useCotacao: vi.fn(() => ({
     data: undefined,
     error: null,
-    isLoading: false,
+    isFetching: false,
     isError: false,
   })),
   COTACAO_QUERY_KEY: ['cotacao'],
@@ -34,7 +34,7 @@ describe('CarrinhoPage', () => {
     mockUseCotacao.mockReturnValue({
       data: { ...baseData, desconto: '0.05', total: '0.451', cupom: { code: 'DESCONTO10', percentual: 10 } },
       error: null,
-      isLoading: false,
+      isFetching: false,
       isError: false,
     } as ReturnType<typeof useCotacao>)
     render(<CarrinhoPage />)
@@ -46,7 +46,7 @@ describe('CarrinhoPage', () => {
     mockUseCotacao.mockReturnValue({
       data: baseData,
       error: null,
-      isLoading: false,
+      isFetching: false,
       isError: false,
     } as ReturnType<typeof useCotacao>)
     render(<CarrinhoPage />)
@@ -54,7 +54,8 @@ describe('CarrinhoPage', () => {
     expect(screen.getByTestId('summary-total')).toHaveTextContent('0.501 ETH')
   })
 
-  it('passes couponCode from useCupom to useCotacao', () => {
+  it('passes persisted couponCode to useCotacao on mount', () => {
+    localStorage.setItem('compra:cupom', 'DESCONTO10')
     mockUseCupom.mockReturnValue({
       couponCode: 'DESCONTO10',
       setCouponCode: vi.fn(),

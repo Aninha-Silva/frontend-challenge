@@ -273,16 +273,16 @@ T8
 
 **Done when**:
 
-- [ ] Cenário 1 "apply valid coupon shows discount and total": submit "DESCONTO10", assert desconto "0.05 ETH" e total "0.45 ETH" (CUPM-01, CUPM-02, CUPM-03)
-- [ ] Cenário 2 "apply invalid coupon shows Cupom inválido": submit "INVALIDO", assert "Cupom inválido", sem desconto (CUPM-05, CUPM-06)
-- [ ] Cenário 3 "apply expired coupon shows Cupom expirado": submit "EXPIRADO", assert "Cupom expirado", mensagem distinta de inválido (CUPM-07, CUPM-08)
-- [ ] Cenário 4 "remove coupon clears discount and resets total": aplicar → remover → assert sem desconto, total volta a "0.5 ETH" (CUPM-09, CUPM-10)
-- [ ] Cenário 5 "coupon persists and is restored on page reload": aplicar → reload → assert cupom e desconto restaurados (CUPM-16, CUPM-17)
-- [ ] Cenário 6 "persisted invalid coupon on reload": escrever código expirado em localStorage → reload → assert mensagem de erro e código removido (CUPM-18)
-- [ ] Cenário 7 "coupon active and discount recalculated on cart change": aplicar cupom → alterar quantidade → assert cupom ativo e desconto recalculado (CUPM-19, CUPM-20)
-- [ ] Cenário 8 "removal failure preserves applied coupon": MSW retorna erro na remoção → assert mensagem de erro e cupom ainda exibido (CUPM-15)
-- [ ] Gate passa: `npx vitest run src/compra --reporter=verbose && npx playwright test tests/carrinho-cupom.spec.ts`
-- [ ] Test count: 8 cenários passam
+- [x] Cenário 1 "apply valid coupon shows discount and total": submit "DESCONTO10", assert desconto "0.05 ETH" e total "0.45 ETH" (CUPM-01, CUPM-02, CUPM-03)
+- [x] Cenário 2 "apply invalid coupon shows Cupom inválido": submit "INVALIDO", assert "Cupom inválido", sem desconto (CUPM-05, CUPM-06)
+- [x] Cenário 3 "apply expired coupon shows Cupom expirado": submit "EXPIRADO", assert "Cupom expirado", mensagem distinta de inválido (CUPM-07, CUPM-08)
+- [x] Cenário 4 "remove coupon clears discount and resets total": aplicar → remover → assert sem desconto, total volta a "0.5 ETH" (CUPM-09, CUPM-10)
+- [x] Cenário 5 "coupon persists and is restored on page reload": aplicar → reload → assert cupom e desconto restaurados (CUPM-16, CUPM-17)
+- [x] Cenário 6 "persisted invalid coupon on reload": escrever código expirado em localStorage → reload → assert mensagem de erro e código removido (CUPM-18)
+- [x] Cenário 7 "coupon active and discount recalculated on cart change": aplicar cupom → alterar quantidade → assert cupom ativo e desconto recalculado (CUPM-19, CUPM-20)
+- [x] Cenário 8 "removal failure preserves applied coupon": MSW retorna erro na remoção → assert mensagem de erro e cupom ainda exibido (CUPM-15)
+- [x] Gate passa: `npx vitest run src/compra --reporter=verbose && npx playwright test tests/carrinho-cupom.spec.ts`
+- [x] Test count: 8 cenários passam
 
 **Tests**: e2e
 **Gate**: full
