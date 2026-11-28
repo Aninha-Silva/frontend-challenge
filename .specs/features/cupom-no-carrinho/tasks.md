@@ -208,13 +208,13 @@ T4 -> T5 -> T6
 
 **Done when**:
 
-- [ ] Props: `couponCode: string | null`, `isLoading: boolean`, `error: CotacaoErro | Error | null`, `onApply: (code: string) => void`, `onRemove: () => void`
-- [ ] Estado local `inputValue: string` controlado independentemente de `couponCode`
-- [ ] Todos os 7 estados da tabela de UI do design renderizam corretamente pelas props
-- [ ] `onApply` chamado com `inputValue` no submit; `onRemove` chamado na ativação do controle remover
-- [ ] `inputValue` preservado em erro — não limpo quando `error` sinaliza cupom inválido ou expirado (CUPM-06, CUPM-08) — **[proposta]** lógica baseada em campo discriminador `tipo`; forma exata a confirmar com o contrato REST
-- [ ] Gate passa: `npx vitest run src/compra --reporter=verbose` (testes em `src/compra/carrinho/components/__tests__/CupomInput.test.tsx`)
-- [ ] Test count: 11 testes passam
+- [x] Props: `couponCode: string | null`, `isLoading: boolean`, `error: CotacaoErro | Error | null`, `onApply: (code: string) => void`, `onRemove: () => void`
+- [x] Estado local `inputValue: string` controlado independentemente de `couponCode`
+- [x] Todos os 7 estados da tabela de UI do design renderizam corretamente pelas props
+- [x] `onApply` chamado com `inputValue` no submit; `onRemove` chamado na ativação do controle remover
+- [x] `inputValue` preservado em erro — não limpo quando `error` sinaliza cupom inválido ou expirado (CUPM-06, CUPM-08)
+- [x] Gate passa: `npx vitest run src/compra --reporter=verbose` (testes em `src/compra/carrinho/components/__tests__/CupomInput.test.tsx`)
+- [x] Test count: 11 testes passam
 
 **Tests**: unit
 **Gate**: quick
