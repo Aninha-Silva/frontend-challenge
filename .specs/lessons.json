@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "promote_threshold": 2,
+  "window_days": 45,
+  "quarantine_threshold": 2,
+  "next_id": 4,
+  "lessons": [
+    {
+      "id": "L-001",
+      "key": "weak_test::when testing recalculation after a trigger event assert a value that differs from the pre event state asserting the same value already on screen cannot distinguish a correct re fetch from a no op",
+      "text": "When testing recalculation after a trigger event, assert a value that differs from the pre-event state; asserting the same value already on screen cannot distinguish a correct re-fetch from a no-op.",
+      "signal": "weak_test",
+      "scope": "compra",
+      "status": "candidate",
+      "features": [
+        "cupom-no-carrinho"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C19/C20 — tests/carrinho-cupom.spec.ts (compra)"
+      ],
+      "created": "2026-11-28T20:56:56Z",
+      "last_seen": "2026-11-28T20:56:56Z"
+    },
+    {
+      "id": "L-002",
+      "key": "ac_gap::when a spec ac requires the system to react to a domain event e g cart change implement the event listener and invalidation in the component not just the data fetching hook",
+      "text": "When a spec AC requires the system to react to a domain event (e.g. cart change), implement the event listener and invalidation in the component, not just the data-fetching hook.",
+      "signal": "ac_gap",
+      "scope": "compra",
+      "status": "candidate",
+      "features": [
+        "cupom-no-carrinho"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "F3 — src/compra/carrinho/CarrinhoPage.tsx:7 (compra)"
+      ],
+      "created": "2026-11-28T20:57:08Z",
+      "last_seen": "2026-11-28T20:57:08Z"
+    },
+    {
+      "id": "L-003",
+      "key": "spec_precision_gap::when a spec ac mentions send x and y but a design decision resolves y server side explicitly close the gap in verification md citing the design decision no code change needed but silence leaves a false impression of non compliance",
+      "text": "When a spec AC mentions 'send X and Y' but a design decision resolves Y server-side, explicitly close the gap in verification.md citing the design decision — no code change needed, but silence leaves a false impression of non-compliance.",
+      "signal": "spec_precision_gap",
+      "scope": "compra",
+      "status": "candidate",
+      "features": [
+        "cupom-no-carrinho"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "F4 — src/compra/api/cotacao.ts:6 / design.md Architecture Overview (compra)"
+      ],
+      "created": "2026-11-28T20:57:32Z",
+      "last_seen": "2026-11-28T20:57:32Z"
+    }
+  ]
+}

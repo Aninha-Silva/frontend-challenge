@@ -360,7 +360,7 @@ Proof: `npx playwright test tests/carrinho-cupom.spec.ts -g "coupon active and d
 ## Handoff
 
 **Settled mid-build:** Persistência: localStorage, chave `'compra:cupom'`. Contrato de erro: HTTP 422, body `{ tipo: 'invalido' | 'expirado' }`. Endpoint: `GET /api/cotacao?cupom=CODE`. Scaffold Vite + React + TS criado (package.json, tsconfig, vite.config.ts, eslint.config.js, playwright.config.ts, shadcn/ui Input/Button/Badge, MSW service worker em public/). `npx tsc --noEmit` e `npx eslint src` passam na base.
-**Dispatched:** none
+**Dispatched:** Verifier dispatched at HEAD 07e2edb — read spec.md, tasks.md ## Checks, proofs.md, write verification.md
 **Walked:** none
 
 ---
