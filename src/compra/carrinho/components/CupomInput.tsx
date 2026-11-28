@@ -34,13 +34,14 @@ export function CupomInput({ couponCode, isLoading, error, onApply, onRemove }: 
     }
   }
 
-  if (couponCode !== null) {
+  if (couponCode !== null && !isCotacaoErro(error)) {
     return (
       <div>
         <span>{couponCode} aplicado</span>
         <Button onClick={onRemove} disabled={isLoading}>
           {isLoading ? 'Removendo...' : 'Remover'}
         </Button>
+        {error && <p role="alert">{getErrorMessage(error)}</p>}
       </div>
     )
   }

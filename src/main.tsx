@@ -11,7 +11,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { CarrinhoPage } from './compra/carrinho/CarrinhoPage'
 import './index.css'
 
-const queryClient = new QueryClient()
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false } },
+})
 
 const rootRoute = createRootRoute({ component: Outlet })
 

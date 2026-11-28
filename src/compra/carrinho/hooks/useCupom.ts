@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 
 const STORAGE_KEY = 'compra:cupom'
 
@@ -12,14 +12,14 @@ export function useCupom() {
     }
   }, [])
 
-  function setCouponCode(code: string | null) {
+  const setCouponCode = useCallback((code: string | null) => {
     if (code === null) {
       localStorage.removeItem(STORAGE_KEY)
     } else {
       localStorage.setItem(STORAGE_KEY, code)
     }
     setCouponCodeState(code)
-  }
+  }, [])
 
   return { couponCode, setCouponCode }
 }
