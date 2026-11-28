@@ -157,14 +157,14 @@ T4 -> T5 -> T6
 
 **Done when**:
 
-- [ ] `useQuery({ queryKey: ['cotacao', couponCode], queryFn: () => cotacaoApi(couponCode), enabled: cartItemCount > 0 })` — AD-001
-- [ ] Exporta `export const COTACAO_QUERY_KEY = ['cotacao'] as const`
-- [ ] Hook desabilitado (`enabled: false`) quando `cartItemCount === 0` — nenhuma chamada à API
-- [ ] Query key `['cotacao', couponCode]` muda quando `couponCode` muda, disparando re-fetch (CUPM-01, CUPM-09, CUPM-19)
-- [ ] `isLoading` exposto corretamente para estados de carregamento (CUPM-11, CUPM-12)
-- [ ] `error` exposto com forma `CotacaoErro` em erro de cupom; com `Error` genérico em falha de rede (CUPM-13)
-- [ ] Gate passa: `npx vitest run src/compra --reporter=verbose` (testes em `src/compra/carrinho/hooks/__tests__/useCotacao.test.ts`)
-- [ ] Test count: 7 testes passam
+- [x] `useQuery({ queryKey: ['cotacao', couponCode], queryFn: () => cotacaoApi(couponCode), enabled: cartItemCount > 0 })` — AD-001
+- [x] Exporta `export const COTACAO_QUERY_KEY = ['cotacao'] as const`
+- [x] Hook desabilitado (`enabled: false`) quando `cartItemCount === 0` — nenhuma chamada à API
+- [x] Query key `['cotacao', couponCode]` muda quando `couponCode` muda, disparando re-fetch (CUPM-01, CUPM-09, CUPM-19)
+- [x] `isLoading` exposto corretamente para estados de carregamento (CUPM-11, CUPM-12)
+- [x] `error` exposto com forma `CotacaoErro` em erro de cupom; com `Error` genérico em falha de rede (CUPM-13)
+- [x] Gate passa: `npx vitest run src/compra --reporter=verbose` (testes em `src/compra/carrinho/hooks/__tests__/useCotacao.test.ts`)
+- [x] Test count: 7 testes passam
 
 **Tests**: unit
 **Gate**: quick
