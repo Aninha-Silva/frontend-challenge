@@ -1,0 +1,65 @@
+import { render, screen } from '@testing-library/react'
+import { CarrinhoPage } from '../CarrinhoPage'
+import type { CotacaoResponse } from '../../types/cotacao'
+
+vi.mock('../../carrinho/hooks/useCupom', () => ({
+  useCupom: vi.fn(() => ({ couponCode: null, setCouponCode: vi.fn() })),
+}))
+
+vi.mock('../../carrinho/hooks/useCotacao', () => ({
+  useCotacao: vi.fn(() => ({
+    data: undefined,
+    error: null,
+    isLoading: false,
+    isError: false,
+  })),
+  COTACAO_QUERY_KEY: ['cotacao'],
+}))
+
+import { useCupom } from '../../carrinho/hooks/useCupom'
+import { useCotacao } from '../../carrinho/hooks/useCotacao'
+const mockUseCupom = vi.mocked(useCupom)
+const mockUseCotacao = vi.mocked(useCotacao)
+
+const baseData: CotacaoResponse = {
+  subtotal: '0.5',
+  desconto: '0',
+  taxaDeRede: '0.001',
+  total: '0.501',
+  cupom: null,
+}
+
+describe('CarrinhoPage', () => {
+  it('displays discount and total from useCotacao data in summary', () => {
+    mockUseCotacao.mockReturnValue({
+      data: { ...baseData, desconto: '0.05', total: '0.451', cupom: { code: 'DESCONTO10', percentual: 10 } },
+      error: null,
+      isLoading: false,
+      isError: false,
+    } as ReturnType<typeof useCotacao>)
+    render(<CarrinhoPage />)
+    expect(screen.getByTestId('summary-desconto')).toHaveTextContent('0.05 ETH')
+    expect(screen.getByTestId('summary-total')).toHaveTextContent('0.451 ETH')
+  })
+
+  it('shows total without discount when coupon is removed', () => {
+    mockUseCotacao.mockReturnValue({
+      data: baseData,
+      error: null,
+      isLoading: false,
+      isError: false,
+    } as ReturnType<typeof useCotacao>)
+    render(<CarrinhoPage />)
+    expect(screen.getByTestId('summary-desconto')).toHaveTextContent('0 ETH')
+    expect(screen.getByTestId('summary-total')).toHaveTextContent('0.501 ETH')
+  })
+
+  it('passes couponCode from useCupom to useCotacao', () => {
+    mockUseCupom.mockReturnValue({
+      couponCode: 'DESCONTO10',
+      setCouponCode: vi.fn(),
+    })
+    render(<CarrinhoPage />)
+    expect(mockUseCotacao).toHaveBeenCalledWith('DESCONTO10', expect.any(Number))
+  })
+})

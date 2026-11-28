@@ -241,12 +241,12 @@ T7
 
 **Done when**:
 
-- [ ] Monta `useCupom()` e `useCotacao(couponCode, cartItemCount)`; passa `couponCode`, `isLoading`, `error`, `onApply`, `onRemove` como props para `CupomInput`
-- [ ] Exibe `useCotacao.data.desconto` e `useCotacao.data.total` em seção de resumo com rótulo ETH (CUPM-02)
-- [ ] Exibe total sem desconto quando `couponCode` é null e cotação retorna `desconto: "0"` (CUPM-10)
-- [ ] Rota `/carrinho` acessível para os testes E2E
-- [ ] Gate passa: `npx vitest run src/compra --reporter=verbose` (testes em `src/compra/carrinho/__tests__/CarrinhoPage.test.tsx`)
-- [ ] Test count: 3 testes passam
+- [x] Monta `useCupom()` e `useCotacao(couponCode, cartItemCount)`; passa `couponCode`, `isLoading`, `error`, `onApply`, `onRemove` como props para `CupomInput`
+- [x] Exibe `useCotacao.data.desconto` e `useCotacao.data.total` em seção de resumo com rótulo ETH (CUPM-02)
+- [x] Exibe total sem desconto quando `couponCode` é null e cotação retorna `desconto: "0"` (CUPM-10)
+- [x] Rota `/carrinho` acessível para os testes E2E (via main.tsx atualizado com TanStack Router)
+- [x] Gate passa: `npx vitest run src/compra --reporter=verbose` (testes em `src/compra/carrinho/__tests__/CarrinhoPage.test.tsx`)
+- [x] Test count: 3 testes passam
 
 **Tests**: unit
 **Gate**: quick
