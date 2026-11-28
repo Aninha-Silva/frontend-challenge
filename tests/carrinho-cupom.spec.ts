@@ -77,12 +77,16 @@ test.describe('Carrinho — Cupom', () => {
     await page.getByRole('button', { name: /^aplicar$/i }).click()
     await expect(page.getByTestId('summary-desconto')).toHaveText('0.05 ETH')
 
+    // Switch MSW to a 2-item response so the recalculated values are distinct from the current ones
+    await page.evaluate(() => (window as any).__mswUseDiscount20?.())
+
     await page.evaluate(() => {
       window.dispatchEvent(new CustomEvent('cart:updated'))
     })
 
+    // Coupon must remain applied (CUPM-19 AC 1) and the summary must show recalculated values (CUPM-20 AC 2)
     await expect(page.getByRole('button', { name: /remover/i })).toBeVisible()
-    await expect(page.getByTestId('summary-desconto')).toHaveText('0.05 ETH')
+    await expect(page.getByTestId('summary-desconto')).toHaveText('0.1 ETH')
   })
 
   test('removal failure preserves applied coupon', async ({ page }) => {

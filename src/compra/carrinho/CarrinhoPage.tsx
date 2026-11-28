@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useCupom } from '@/compra/carrinho/hooks/useCupom'
-import { useCotacao } from '@/compra/carrinho/hooks/useCotacao'
+import { useCotacao, COTACAO_QUERY_KEY } from '@/compra/carrinho/hooks/useCotacao'
 import { CupomInput } from '@/compra/carrinho/components/CupomInput'
 import type { CotacaoErro } from '@/compra/types/cotacao'
 
@@ -8,6 +9,17 @@ const CART_ITEM_COUNT = 1
 
 export function CarrinhoPage() {
   const { couponCode, setCouponCode } = useCupom()
+  const queryClient = useQueryClient()
+
+  // On cart change (triggered by cart mutations), invalidate cotacao so it re-fetches with
+  // the current coupon code and the server recalculates with the updated cart (CUPM-19/20)
+  useEffect(() => {
+    function onCartUpdate() {
+      queryClient.invalidateQueries({ queryKey: COTACAO_QUERY_KEY })
+    }
+    window.addEventListener('cart:updated', onCartUpdate)
+    return () => window.removeEventListener('cart:updated', onCartUpdate)
+  }, [queryClient])
 
   // Read localStorage directly so queryCode is correct on the first render (before useCupom's effect)
   const [queryCode, setQueryCode] = useState<string | null>(() => localStorage.getItem('compra:cupom'))

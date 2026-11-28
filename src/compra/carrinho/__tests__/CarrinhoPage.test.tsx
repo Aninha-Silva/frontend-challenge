@@ -1,6 +1,13 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, act } from '@testing-library/react'
 import { CarrinhoPage } from '../CarrinhoPage'
 import type { CotacaoResponse } from '../../types/cotacao'
+
+const mockInvalidateQueries = vi.fn()
+
+vi.mock('@tanstack/react-query', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@tanstack/react-query')>()
+  return { ...actual, useQueryClient: vi.fn(() => ({ invalidateQueries: mockInvalidateQueries })) }
+})
 
 vi.mock('../../carrinho/hooks/useCupom', () => ({
   useCupom: vi.fn(() => ({ couponCode: null, setCouponCode: vi.fn() })),
@@ -62,5 +69,13 @@ describe('CarrinhoPage', () => {
     })
     render(<CarrinhoPage />)
     expect(mockUseCotacao).toHaveBeenCalledWith('DESCONTO10', expect.any(Number))
+  })
+
+  it('invalidates cotacao query when cart:updated event fires', () => {
+    render(<CarrinhoPage />)
+    act(() => {
+      window.dispatchEvent(new CustomEvent('cart:updated'))
+    })
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: ['cotacao'] })
   })
 })
