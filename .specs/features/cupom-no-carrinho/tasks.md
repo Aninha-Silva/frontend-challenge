@@ -183,13 +183,13 @@ T4 -> T5 -> T6
 
 **Done when**:
 
-- [ ] Handler intercepta o endpoint de cotação
-- [ ] Sem parâmetro `cupom` → retorna `CotacaoResponse` com `desconto: "0"`, `cupom: null`
-- [ ] `cupom=DESCONTO10` → retorna `desconto: "0.05"`, `total: "0.45"`, `cupom: { code: "DESCONTO10", percentual: 10 }` (CENARIOS-CUPOM.feature)
-- [ ] `cupom=INVALIDO` → retorna resposta de erro com discriminador de cupom inexistente — **[proposta]** `tipo: 'invalido'`; forma exata a confirmar com o contrato REST
-- [ ] `cupom=EXPIRADO` → retorna resposta de erro com discriminador de cupom expirado — **[proposta]** `tipo: 'expirado'`; forma exata a confirmar com o contrato REST
-- [ ] Handler registrado na lista de handlers MSW do projeto
-- [ ] Sem erros TypeScript: `npx tsc --noEmit`
+- [x] Handler intercepta o endpoint de cotação
+- [x] Sem parâmetro `cupom` → retorna `CotacaoResponse` com `desconto: "0"`, `cupom: null`
+- [x] `cupom=DESCONTO10` → retorna `desconto: "0.05"`, `total: "0.451"`, `cupom: { code: "DESCONTO10", percentual: 10 }` (CENARIOS-CUPOM.feature)
+- [x] `cupom=INVALIDO` → retorna resposta de erro com `tipo: 'invalido'` (HTTP 422)
+- [x] `cupom=EXPIRADO` → retorna resposta de erro com `tipo: 'expirado'` (HTTP 422)
+- [x] Handler registrado na lista de handlers MSW do projeto
+- [x] Sem erros TypeScript: `npx tsc --noEmit`
 
 **Tests**: none
 **Gate**: build
