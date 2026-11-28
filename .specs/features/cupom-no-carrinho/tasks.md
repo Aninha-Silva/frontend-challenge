@@ -97,14 +97,14 @@ T1 -> T2 -> T3
 
 **Done when**:
 
-- [ ] `cotacaoApi(null)` chama a API sem parâmetro de cupom
-- [ ] `cotacaoApi("DESCONTO10")` passa o código para a API
-- [ ] Retorna `CotacaoResponse` com valores monetários como `string` — zero `parseFloat` ou `Number()` em campos de valor (CUPM-04)
-- [ ] Mapeia resposta de erro com discriminador de cupom inexistente para `CotacaoErro` — **[proposta]** quando erro carrega `tipo: 'invalido'`; forma exata a confirmar com o contrato REST
-- [ ] Mapeia resposta de erro com discriminador de cupom expirado para `CotacaoErro` — **[proposta]** quando erro carrega `tipo: 'expirado'`; forma exata a confirmar com o contrato REST
-- [ ] Re-lança erros de rede/desconhecidos como `Error` sem discriminador de cupom (CUPM-13)
-- [ ] Gate passa: `npx vitest run src/compra --reporter=verbose` (testes em `src/compra/api/__tests__/cotacao.test.ts`)
-- [ ] Test count: 5 testes passam
+- [x] `cotacaoApi(null)` chama a API sem parâmetro de cupom
+- [x] `cotacaoApi("DESCONTO10")` passa o código para a API
+- [x] Retorna `CotacaoResponse` com valores monetários como `string` — zero `parseFloat` ou `Number()` em campos de valor (CUPM-04)
+- [x] Mapeia resposta de erro com discriminador de cupom inexistente para `CotacaoErro` — quando erro carrega `tipo: 'invalido'`
+- [x] Mapeia resposta de erro com discriminador de cupom expirado para `CotacaoErro` — quando erro carrega `tipo: 'expirado'`
+- [x] Re-lança erros de rede/desconhecidos como `Error` sem discriminador de cupom (CUPM-13)
+- [x] Gate passa: `npx vitest run src/compra --reporter=verbose` (testes em `src/compra/api/__tests__/cotacao.test.ts`)
+- [x] Test count: 5 testes passam
 
 **Tests**: unit
 **Gate**: quick
