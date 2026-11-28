@@ -123,12 +123,12 @@ T1 -> T2 -> T3
 
 **Done when**:
 
-- [ ] Retorna `{ couponCode: string | null; setCouponCode: (code: string | null) => void }`
-- [ ] Lê o mecanismo de armazenamento na montagem e restaura `couponCode` se presente (CUPM-17) — **[proposta]** `localStorage.getItem('compra:cupom')`
-- [ ] `setCouponCode(code)` persiste `couponCode` no armazenamento e atualiza o estado (CUPM-16)
-- [ ] `setCouponCode(null)` limpa `couponCode` do armazenamento e define estado como null (CUPM-18 parcial)
-- [ ] Gate passa: `npx vitest run src/compra --reporter=verbose` (testes em `src/compra/carrinho/hooks/__tests__/useCupom.test.ts`)
-- [ ] Test count: 4 testes passam
+- [x] Retorna `{ couponCode: string | null; setCouponCode: (code: string | null) => void }`
+- [x] Lê o mecanismo de armazenamento na montagem e restaura `couponCode` se presente (CUPM-17) — `localStorage.getItem('compra:cupom')`
+- [x] `setCouponCode(code)` persiste `couponCode` no armazenamento e atualiza o estado (CUPM-16)
+- [x] `setCouponCode(null)` limpa `couponCode` do armazenamento e define estado como null (CUPM-18 parcial)
+- [x] Gate passa: `npx vitest run src/compra --reporter=verbose` (testes em `src/compra/carrinho/hooks/__tests__/useCupom.test.ts`)
+- [x] Test count: 4 testes passam
 
 **Tests**: unit
 **Gate**: quick
