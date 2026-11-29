@@ -1,6 +1,6 @@
 import { render, screen, act } from '@testing-library/react'
 import { CarrinhoPage } from '../CarrinhoPage'
-import type { CotacaoResponse } from '../../types/cotacao'
+import type { CotacaoResponse, CotacaoErro } from '../../types/cotacao'
 
 const mockInvalidateQueries = vi.fn()
 
@@ -69,6 +69,30 @@ describe('CarrinhoPage', () => {
     })
     render(<CarrinhoPage />)
     expect(mockUseCotacao).toHaveBeenCalledWith('DESCONTO10', expect.any(Number))
+  })
+
+  it('preserves cotacao values when coupon validation fails', () => {
+    // First render with successful base data (no coupon)
+    mockUseCotacao.mockReturnValue({
+      data: baseData,
+      error: null,
+      isFetching: false,
+      isError: false,
+    } as ReturnType<typeof useCotacao>)
+    const { rerender } = render(<CarrinhoPage />)
+
+    // Simulate coupon validation failure: data becomes undefined, error is set
+    mockUseCotacao.mockReturnValue({
+      data: undefined,
+      error: { tipo: 'invalido' } as CotacaoErro,
+      isFetching: false,
+      isError: true,
+    } as ReturnType<typeof useCotacao>)
+    rerender(<CarrinhoPage />)
+
+    // Summary must keep the previous values — no '—' and no stale discount
+    expect(screen.getByTestId('summary-desconto')).toHaveTextContent('0 ETH')
+    expect(screen.getByTestId('summary-total')).toHaveTextContent('0.501 ETH')
   })
 
   it('invalidates cotacao query when cart:updated event fires', () => {

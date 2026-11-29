@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCupom } from '@/compra/carrinho/hooks/useCupom'
 import { useCotacao, COTACAO_QUERY_KEY } from '@/compra/carrinho/hooks/useCotacao'
 import { CupomInput } from '@/compra/carrinho/components/CupomInput'
-import type { CotacaoErro } from '@/compra/types/cotacao'
+import type { CotacaoErro, CotacaoResponse } from '@/compra/types/cotacao'
 
 const CART_ITEM_COUNT = 1
 
@@ -25,6 +25,12 @@ export function CarrinhoPage() {
   const [queryCode, setQueryCode] = useState<string | null>(() => localStorage.getItem('compra:cupom'))
 
   const { data, error, isFetching } = useCotacao(queryCode, CART_ITEM_COUNT)
+
+  // Retain the last successful response so the summary stays visible while a coupon
+  // validation fails (invalid/expired error leaves data undefined for the new query key).
+  const lastGoodData = useRef<CotacaoResponse | undefined>(undefined)
+  if (data) lastGoodData.current = data
+  const displayData = data ?? lastGoodData.current
 
   // When cotacao responds without error, confirm the pending action.
   // isFetching (not isLoading) ensures we wait for the in-flight fetch even when cached data exists,
@@ -70,16 +76,16 @@ export function CarrinhoPage() {
       <section aria-label="Resumo do pedido">
         <dl>
           <dt>Subtotal</dt>
-          <dd>{data?.subtotal ?? '—'} ETH</dd>
+          <dd>{displayData?.subtotal ?? '—'} ETH</dd>
 
           <dt>Desconto</dt>
-          <dd data-testid="summary-desconto">{data?.desconto ?? '0'} ETH</dd>
+          <dd data-testid="summary-desconto">{displayData?.desconto ?? '0'} ETH</dd>
 
           <dt>Taxa de rede</dt>
-          <dd>{data?.taxaDeRede ?? '—'} ETH</dd>
+          <dd>{displayData?.taxaDeRede ?? '—'} ETH</dd>
 
           <dt>Total</dt>
-          <dd data-testid="summary-total">{data?.total ?? '—'} ETH</dd>
+          <dd data-testid="summary-total">{displayData?.total ?? '—'} ETH</dd>
         </dl>
       </section>
     </main>
