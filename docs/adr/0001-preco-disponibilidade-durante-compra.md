@@ -12,34 +12,36 @@ No intervalo entre o colecionador adicionar um NFT ao carrinho e tentar confirma
 
 A dor tem dois pontos de manifestação:
 
-1. O resumo do carrinho exibe uma cotação desatualizada enquanto o colecionador ainda decide.
-2. Ao tentar confirmar, a discrepância é descoberta tardiamente — o pedido não pode seguir, e o colecionador não entende o que mudou.
+1. **Enquanto o carrinho está aberto:** o resumo exibido ainda reflete os dados anteriores — o colecionador está vendo uma cotação que não existe mais.
+2. **Ao tentar confirmar:** a revalidação antes do pagamento revela que o preço mudou ou a edição esgotou — o pedido não pode seguir com a cotação apresentada.
 
-Isso leva a decisões tomadas com informação falsa e, no caso de esgotamento, à perda do NFT sem aviso prévio.
+Nenhuma das alternativas disponíveis resolve o problema porque nenhuma notifica o colecionador proativamente enquanto ele ainda está decidindo.
 
-Fonte: RESEARCH.md — seções "Em que momento ela aparece" e "O que isso custa hoje".
+Fonte: RESEARCH.md — seções "Em que momento ela aparece" e "O que já foi tentado".
 
 ---
 
 ## Decisão
 
-Antes de habilitar a confirmação do pedido, o sistema solicita uma nova cotação à API. Se a cotação retornar preço diferente ou item indisponível, o sistema apresenta as diferenças ao colecionador antes de prosseguir. A confirmação só é permitida quando a cotação vigente está refletida no resumo exibido.
+**Enquanto o carrinho estiver aberto**, o sistema recebe o evento `nft.updated` via Socket.IO e atualiza imediatamente preço e disponibilidade exibidos no resumo do carrinho, sem exigir ação do colecionador.
 
-Quando um cupom está aplicado, o desconto é recalculado sobre o preço revalidado pela cotação.
+**Quando o colecionador acionar a confirmação**, o sistema solicita uma nova cotação à API. Se a cotação retornar qualquer alteração — preço diferente ou item indisponível — o sistema apresenta as diferenças ao colecionador e aguarda nova confirmação explícita antes de prosseguir. A confirmação só é habilitada quando o colecionador aceitou o estado atual da cotação.
+
+Quando um cupom está aplicado, o desconto é recalculado sobre o preço revalidado pela cotação, não sobre o preço anterior.
 
 ---
 
 ## Fora de escopo
 
-- Atualização em tempo real da cotação enquanto o carrinho está aberto (polling, websocket ou push).
 - Reserva ou lock temporário do NFT durante a sessão de compra.
-- Notificação proativa fora do fluxo de confirmação.
+- Notificação proativa fora do carrinho e do fluxo de confirmação.
 
 ---
 
 ## Consequências
 
 **Positivas**
+- O colecionador é informado de alterações proativamente enquanto ainda decide, sem precisar recarregar a página.
 - O colecionador nunca confirma um pedido com cotação desatualizada.
 - Preço e disponibilidade exibidos na confirmação refletem o estado real no momento da ação.
 - O cupom sempre incide sobre o preço corrente, não sobre um valor que não existe mais.
