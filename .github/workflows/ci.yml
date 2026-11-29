@@ -101,7 +101,7 @@ jobs:
   # em repo privado. Ver branch-protection-guia.md, seção 4.
   dependency-review:
     name: "Dependency check: revisão do PR (dependency-review-action)"
-    if: github.event_name == 'pull_request' && github.repository_visibility == 'public'
+    if: github.event_name == 'pull_request' && github.event.repository.private == false
     runs-on: ubuntu-latest
     permissions:
       contents: read
