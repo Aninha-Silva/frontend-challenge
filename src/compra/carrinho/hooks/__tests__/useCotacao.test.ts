@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react'
+import { renderHook, waitFor, act } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import React from 'react'
 import { useCotacao, COTACAO_QUERY_KEY } from '../useCotacao'
@@ -97,7 +97,22 @@ describe('useCotacao', () => {
     expect((result.current.error as CotacaoErro).tipo).toBeUndefined()
   })
 
-  it('exports COTACAO_QUERY_KEY constant', () => {
-    expect(COTACAO_QUERY_KEY).toEqual(['cotacao'])
+  it('registers query under COTACAO_QUERY_KEY so invalidation reaches the hook', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    const wrapper = ({ children }: { children: React.ReactNode }) =>
+      React.createElement(QueryClientProvider, { client: queryClient }, children)
+
+    const { result } = renderHook(() => useCotacao(null, 1), { wrapper })
+    await waitFor(() => expect(result.current.data).toBeDefined())
+
+    const callsBefore = mockCotacaoApi.mock.calls.length
+    await act(async () => {
+      await queryClient.invalidateQueries({ queryKey: COTACAO_QUERY_KEY })
+    })
+    await waitFor(() =>
+      expect(mockCotacaoApi.mock.calls.length).toBeGreaterThan(callsBefore)
+    )
   })
 })
