@@ -5,6 +5,7 @@ import {
   createRouter,
   createRootRoute,
   createRoute,
+  redirect,
   Outlet,
 } from '@tanstack/react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -17,13 +18,19 @@ const queryClient = new QueryClient({
 
 const rootRoute = createRootRoute({ component: Outlet })
 
+const indexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/',
+  beforeLoad: () => { throw redirect({ to: '/carrinho' }) },
+})
+
 const carrinhoRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/carrinho',
   component: CarrinhoPage,
 })
 
-const routeTree = rootRoute.addChildren([carrinhoRoute])
+const routeTree = rootRoute.addChildren([indexRoute, carrinhoRoute])
 const router = createRouter({ routeTree })
 
 declare module '@tanstack/react-router' {
