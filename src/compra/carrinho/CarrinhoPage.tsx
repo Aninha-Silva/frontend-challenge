@@ -76,13 +76,13 @@ export function CarrinhoPage() {
       <section aria-label="Resumo do pedido">
         <dl>
           <dt>Subtotal</dt>
-          <dd>{displayData?.subtotal ?? '—'} ETH</dd>
+          <dd data-testid="summary-subtotal">{displayData?.subtotal ?? '—'} ETH</dd>
 
           <dt>Desconto</dt>
           <dd data-testid="summary-desconto">{displayData?.desconto ?? '0'} ETH</dd>
 
           <dt>Taxa de rede</dt>
-          <dd>{displayData?.taxaDeRede ?? '—'} ETH</dd>
+          <dd data-testid="summary-taxaDeRede">{displayData?.taxaDeRede ?? '—'} ETH</dd>
 
           <dt>Total</dt>
           <dd data-testid="summary-total">{displayData?.total ?? '—'} ETH</dd>
