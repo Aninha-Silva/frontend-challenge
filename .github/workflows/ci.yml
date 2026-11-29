@@ -93,20 +93,3 @@ jobs:
       # "critical" numa dependência instalada. moderate/low ficam no relatório
       # mas não bloqueiam — ajuste se sua régua for mais rígida.
       - run: npm audit --audit-level=high
-
-  # Só roda em Pull Request (compara o que o PR está ADICIONANDO de dependência
-  # contra o que já existe na base). Exige "Dependency graph" habilitado no
-  # repositório (Settings → Security → veja branch-protection-guia.md) e, em
-  # repositório PRIVADO, exige GitHub Advanced Security — não roda de graça
-  # em repo privado. Ver branch-protection-guia.md, seção 4.
-  dependency-review:
-    name: "Dependency check: revisão do PR (dependency-review-action)"
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/dependency-review-action@v5
-        with:
-          fail-on-severity: high

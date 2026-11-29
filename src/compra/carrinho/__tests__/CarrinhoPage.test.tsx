@@ -95,6 +95,27 @@ describe('CarrinhoPage', () => {
     expect(screen.getByTestId('summary-total')).toHaveTextContent('0.501 ETH')
   })
 
+  // BDD-03: cupom aplicado — desconto recalculado sobre preço revalidado pela cotação
+  it('[BDD-03] exibe subtotal, desconto, taxa de rede e total revalidados quando cupom está aplicado', () => {
+    mockUseCotacao.mockReturnValue({
+      data: {
+        subtotal: '1.20',
+        desconto: '0.12',
+        taxaDeRede: '0.001',
+        total: '1.081',
+        cupom: { code: 'DESCONTO10', percentual: 10 },
+      },
+      error: null,
+      isFetching: false,
+      isError: false,
+    } as ReturnType<typeof useCotacao>)
+    render(<CarrinhoPage />)
+    expect(screen.getByTestId('summary-subtotal')).toHaveTextContent('1.20 ETH')
+    expect(screen.getByTestId('summary-desconto')).toHaveTextContent('0.12 ETH')
+    expect(screen.getByTestId('summary-taxaDeRede')).toHaveTextContent('0.001 ETH')
+    expect(screen.getByTestId('summary-total')).toHaveTextContent('1.081 ETH')
+  })
+
   it('invalidates cotacao query when cart:updated event fires', () => {
     render(<CarrinhoPage />)
     act(() => {
