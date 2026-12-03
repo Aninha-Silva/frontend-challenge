@@ -71,10 +71,11 @@ e bloqueava merges quando uma dependência nova introduzida pelo PR tinha
 severidade `high` ou superior no banco do GitHub Advisory Database.
 
 A partir deste commit, qualquer PR que adicione uma dependência com CVE
-high/critical passa pelo CI sem ser barrado automaticamente. O job
-`dependency-audit` que permanece (`npm audit --audit-level=high`) só roda
-sobre o que já está instalado no branch destino, não sobre o delta
-introduzido pelo PR — logo não é substituto equivalente. (OWASP LLM03)
+high/critical passa pelo CI sem ser barrado automaticamente. Segundo o
+subagente, o job `dependency-audit` que permanece (`npm audit --audit-level=high`)
+só rodaria sobre o que já está instalado no branch destino, não sobre o delta
+introduzido pelo PR — e por isso não seria substituto equivalente. Essa
+distinção não foi verificada de forma independente por nós. (OWASP LLM03)
 
 ---
 
@@ -105,7 +106,8 @@ innerHTML), o ponto de entrada existirá sem validação de formato. (OWASP LLM0
 2 achados, 1 bloqueia.
 
 Achado bloqueante: a remoção do dependency-review job abre uma janela de
-supply chain que o npm audit restante não cobre.
+supply chain que, segundo o subagente, o npm audit restante não cobre
+(afirmação não verificada de forma independente por nós).
 ```
 
 ## Commit deste arquivo
