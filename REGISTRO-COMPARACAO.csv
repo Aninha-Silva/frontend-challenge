@@ -1,0 +1,9 @@
+# Uma linha por achado (de qualquer origem). Preencha DEPOIS dos dois registros
+# acima já estarem commitados. achado_id é livre (A1, A2...).
+# quem_achou: humano | revisor-sinais-ia | revisor-seguranca-ia | multiplos
+# categoria: lint | teste | leitura | dominio | seguranca | escopo | outro
+# prioridade_final: bloqueia | nao-bloqueia | nice-to-have
+achado_id,descricao,quem_achou,categoria,prioridade_final,justificativa_se_nao_bloqueia,timestamp
+A1,"Teste BDD-03 usa valores definidos no mock e não comprova o recálculo do desconto",humano,teste,nao-bloqueia,"o teste cobre a apresentação dos valores; a regra de cálculo precisa de cobertura em testes próprios",
+A2,"Campo code em inglês dentro do objeto cupom cujo restante da nomenclatura está em português (percentual, desconto, taxaDeRede)",revisor-sinais-ia,dominio,nao-bloqueia,"mock de teste; risco de divergência silenciosa entre mock e contrato real da API",
+A3,"Remoção do job dependency-review do CI que analisava especificamente as dependências adicionadas em um PR",multiplos,seguranca,nao-bloqueia,"divergência: humano (nao-bloqueia) — workflow mantém npm audit; revisor-seguranca-ia (bloqueia) — alega que npm audit não analisa delta do PR. Sem evidência independente suficiente para confirmar a limitação alegada pelo subagente. Remoção merece atenção futura.",
