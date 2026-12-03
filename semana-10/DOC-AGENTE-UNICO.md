@@ -25,3 +25,7 @@ Não foi possível calcular o ganho do paralelismo, pois a execução foi indivi
 ## 5. A regra que eu tiraria disso para o meu próprio projeto
 
 Quando duas tarefas alterarem o mesmo arquivo, prefiro executá-las em sequência para evitar conflitos e facilitar a revisão.
+
+## 6. Visão do dono do negócio
+
+No atendimento de RH, escolher entre um agente único e vários agentes impacta o tempo de resposta, a manutenção e a confiabilidade das informações entregues ao colaborador. Um agente único pode ser suficiente quando as tarefas são simples e relacionadas, enquanto vários agentes podem ajudar quando existem responsabilidades diferentes que podem ser executadas de forma independente. Porém, o paralelismo também traz custos de coordenação, integração e revisão. Por isso, a decisão deve considerar a complexidade das tarefas e resultados medidos, e não apenas a promessa de maior velocidade.
