@@ -260,3 +260,7 @@ Documente os contratos REST e eventos, a política de sessão, o estado do carri
 Disponibilize comandos para desenvolvimento com mocks, build, preview, verificação de tipos, lint, testes Playwright e auditoria Lighthouse.
 
 A entrega deve executar a partir de um checkout limpo, sem depender de serviços privados ou do backend de produção.
+
+## Visão do dono do negócio — Semana 11
+
+Como responsável pelo NFT Marketplace, quero que a inteligência artificial ajude o colecionador a entender os valores da compra antes de confirmar o pedido. Ela deve explicar subtotal, desconto, taxa de rede e total, considerando a cotação retornada pelo sistema. O assistente não pode inventar preços, aprovar cupons inválidos ou substituir a validação determinística da aplicação. A decisão final sobre valores e confirmação da compra continua sendo do sistema.
