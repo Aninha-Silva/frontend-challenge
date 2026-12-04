@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "properties": {
+    "subtotal": {
+      "type": "string"
+    },
+    "desconto": {
+      "type": "string"
+    },
+    "taxaDeRede": {
+      "type": "string"
+    },
+    "total": {
+      "type": "string"
+    },
+    "explicacao": {
+      "type": "string",
+      "minLength": 10
+    }
+  },
+  "required": [
+    "subtotal",
+    "desconto",
+    "taxaDeRede",
+    "total",
+    "explicacao"
+  ],
+  "additionalProperties": false
+}

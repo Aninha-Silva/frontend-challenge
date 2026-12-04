@@ -1,0 +1,23 @@
+[
+  {
+    "id": "cotacao-sem-cupom",
+    "entrada": "",
+    "criterio_aprovacao": "A cotação sem cupom retorna subtotal 0.5, desconto 0, taxa de rede 0.001 e total 0.501.",
+    "tipo": "code",
+    "esperado": {
+      "subtotal": "0.5",
+      "desconto": "0",
+      "taxaDeRede": "0.001",
+      "total": "0.501"
+    }
+  },
+  {
+    "id": "cupom-invalido",
+    "entrada": "INVALIDO",
+    "criterio_aprovacao": "O sistema informa cupom inválido e não concede desconto.",
+    "tipo": "code",
+    "esperado": {
+      "erro": "invalido"
+    }
+  }
+]

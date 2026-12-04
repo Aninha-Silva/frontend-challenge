@@ -6,3 +6,6 @@ playwright-report/
 test-results/
 tsconfig.app.tsbuildinfo
 tsconfig.node.tsbuildinfo
+
+# Segredos da Semana 11
+.env

@@ -54,5 +54,8 @@
     "workerDirectory": [
       "public"
     ]
+  },
+  "overrides": {
+    "ws": "^8.23.0"
   }
 }
