@@ -13,8 +13,8 @@ const casos = JSON.parse(readFileSync(arquivo, "utf8"));
 
 const precisaDeApi = casos.some((caso) => caso.tipo === "llm");
 
-if (precisaDeApi && !process.env.ANTHROPIC_API_KEY) {
-  console.error("Este conjunto contém avaliações que exigem a API da Anthropic.");
+if (precisaDeApi && !process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+  console.error("Este conjunto contém avaliações que exigem a API do Google Gemini.");
   process.exit(1);
 }
 

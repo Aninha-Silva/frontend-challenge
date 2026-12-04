@@ -1,66 +1,62 @@
-// Gerado por IA. Colado sem ler. Tem bug.
-// (convenção do curso desde a Semana 1 — ver _AULA1-REFERENCIA.md)
-//
-// Este arquivo junta as quatro peças da Semana 11: streaming, system prompt, tool
-// calling e structured output. Doc oficial de cada uma em REFERENCIAS.md (itens 1, 3, 4, 2).
-import Anthropic from "@anthropic-ai/sdk";
+import { GoogleGenAI, FunctionCallingConfigMode } from "@google/genai";
 import { readFileSync } from "node:fs";
 import { rodarLoop } from "./loop.js";
 import { validarCotacao } from "./validar-avaliacao.js";
 
-// BUG: este nome de modelo não existe na doc oficial (REFERENCIAS.md, item 6).
-// "-latest" foi inventado — parece plausível, mas não é o que a Anthropic documenta hoje.
-// Além disso, isto ignora o .env que você configurou (MODELO_PRINCIPAL). Os dois problemas
-// têm a mesma causa: código colado sem checar contra a doc nem contra o que já existia.
-const MODELO = process.env.MODELO_PRINCIPAL ?? "claude-sonnet-5";
+const MODELO = process.env.MODELO_GEMINI ?? "gemini-3.5-flash-lite";
 
-const client = new Anthropic(); // lê ANTHROPIC_API_KEY do ambiente sozinho
+const ai = new GoogleGenAI({ apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY });
 
 const SYSTEM_PROMPT =
   "Você responde no tom da PDA: direto, sem jargão, sem floreio. Frase curta. " +
   "Quando não tiver certeza de um fato, diga que não tem certeza em vez de inventar.";
 
-/**
- * DEMO 1 — streaming + system prompt.
- * Imprime o texto token a token conforme chega, sem esperar a resposta inteira.
- */
 export async function perguntarComStreaming(pergunta) {
-  const stream = client.messages
-    .stream({
-      model: MODELO,
-      max_tokens: 512,
-      system: SYSTEM_PROMPT,
-      messages: [{ role: "user", content: pergunta }],
-    })
-    .on("text", (texto) => process.stdout.write(texto));
+  const stream = await ai.models.generateContentStream({
+    model: MODELO,
+    contents: pergunta,
+    config: {
+      systemInstruction: SYSTEM_PROMPT,
+      maxOutputTokens: 512,
+    },
+  });
 
-  const mensagemFinal = await stream.finalMessage();
+  let resposta = "";
+
+  for await (const chunk of stream) {
+    const texto = chunk.text ?? "";
+    resposta += texto;
+    process.stdout.write(texto);
+  }
+
   process.stdout.write("\n");
-  return mensagemFinal;
+  return resposta;
 }
 
-/**
- * DEMO 2 — tool calling. Uma tool de exemplo (buscar_perfil) pro domínio 1 do catálogo
- * (Listagem de perfis de alunos da PDA). Troque a tool pela do seu domínio no Lab 1.
- */
 const FERRAMENTAS = [
   {
-    name: "consultar_cotacao",
-    description: "Consulta a cotação simulada do carrinho de NFTs. Nunca invente valores.",
-    input_schema: {
-      type: "object",
-      properties: {
-        cupom: {
-          type: "string",
-          description: "Código do cupom. Use string vazia quando não houver cupom.",
+    functionDeclarations: [
+      {
+        name: "consultar_cotacao",
+        description:
+          "Consulta a cotação simulada do carrinho de NFTs. Nunca invente valores.",
+        parametersJsonSchema: {
+          type: "object",
+          properties: {
+            cupom: {
+              type: "string",
+              description:
+                "Código do cupom. Use string vazia quando não houver cupom.",
+            },
+          },
+          required: ["cupom"],
+          additionalProperties: false,
         },
       },
-      required: ["cupom"],
-    },
+    ],
   },
 ];
 
-// Valores reproduzidos dos cenários documentados nos handlers MSW do marketplace.
 export function executarFerramenta(nome, entrada) {
   if (nome !== "consultar_cotacao") {
     throw new Error(`ferramenta desconhecida: ${nome}`);
@@ -102,82 +98,78 @@ export function executarFerramenta(nome, entrada) {
 }
 
 export async function chamarFerramenta(mensagemUsuario) {
-  const mensagens = [{ role: "user", content: mensagemUsuario }];
-  const primeira = await client.messages.create({
+  const resposta = await ai.models.generateContent({
     model: MODELO,
-    max_tokens: 512,
-    system: SYSTEM_PROMPT,
-    tools: FERRAMENTAS,
-    messages: mensagens,
+    contents: mensagemUsuario,
+    config: {
+      systemInstruction: SYSTEM_PROMPT,
+      maxOutputTokens: 512,
+      tools: FERRAMENTAS,
+      toolConfig: {
+        functionCallingConfig: {
+          mode: FunctionCallingConfigMode.ANY,
+          allowedFunctionNames: ["consultar_cotacao"],
+        },
+      },
+    },
   });
 
-  const usoDeTool = primeira.content.find((bloco) => bloco.type === "tool_use");
-  if (!usoDeTool) return primeira;
+  const chamada = resposta.functionCalls?.[0];
 
-  const resultadoDaTool = executarFerramenta(usoDeTool.name, usoDeTool.input);
-  mensagens.push({ role: "assistant", content: primeira.content });
-  mensagens.push({
-    role: "user",
-    content: [{
-      type: "tool_result",
-      tool_use_id: usoDeTool.id,
-      content: JSON.stringify(resultadoDaTool),
-    }],
-  });
+  if (!chamada) {
+    throw new Error("O modelo não utilizou a ferramenta de cotação.");
+  }
 
-  return client.messages.create({
-    model: MODELO,
-    max_tokens: 512,
-    system: SYSTEM_PROMPT,
-    tools: FERRAMENTAS,
-    messages: mensagens,
-  });
+  const entrada = chamada.args;
+  const resultado = executarFerramenta(chamada.name, entrada);
+
+  return { resposta, resultado };
 }
 
-/**
- * DEMO 3 — structured output + loop determinístico.
- * O modelo NÃO decide se a avaliação é válida — validarAvaliacao() decide, em código.
- * Se inválido, rodarLoop() tenta de novo (até MAX_TENTATIVAS_PADRAO vezes, ver loop.js).
- */
 const SCHEMA_COTACAO = JSON.parse(
   readFileSync(new URL("./schema-avaliacao.json", import.meta.url))
 );
 
-/**
- * Fluxo integrado da Semana 11:
- * streaming + system prompt + tool calling + structured output + loop determinístico.
- */
+// O Gemini também não suporta minLength em responseJsonSchema.
+// A validação desse requisito continua em validar-avaliacao.js.
+const SCHEMA_GEMINI = {
+  ...SCHEMA_COTACAO,
+  properties: {
+    ...SCHEMA_COTACAO.properties,
+    explicacao: { type: "string" },
+  },
+};
+
 export async function consultarCompraComStreaming(pergunta, cupom = "") {
   let cotacaoValidada;
 
   return rodarLoop({
     chamarModelo: async () => {
-      // Primeira chamada: o modelo utiliza a ferramenta de cotação.
-      const primeiraStream = client.messages.stream({
+      // Primeira chamada: o modelo solicita a ferramenta de cotação.
+      const primeira = await ai.models.generateContent({
         model: MODELO,
-        max_tokens: 512,
-        system: SYSTEM_PROMPT,
-        tools: FERRAMENTAS,
-        tool_choice: { type: "tool", name: "consultar_cotacao" },
-        messages: [{
-          role: "user",
-          content: `${pergunta}\nCódigo do cupom: ${cupom || "nenhum"}`
-        }]
+        contents: `${pergunta}\nCódigo do cupom: ${cupom || "nenhum"}`,
+        config: {
+          systemInstruction: SYSTEM_PROMPT,
+          maxOutputTokens: 512,
+          tools: FERRAMENTAS,
+          toolConfig: {
+            functionCallingConfig: {
+              mode: FunctionCallingConfigMode.ANY,
+              allowedFunctionNames: ["consultar_cotacao"],
+            },
+          },
+        },
       });
 
-      const primeira = await primeiraStream.finalMessage();
-      const usoDeTool = primeira.content.find(
-        bloco => bloco.type === "tool_use"
-      );
+      const usoDeTool = primeira.functionCalls?.[0];
 
       if (!usoDeTool) {
         throw new Error("O modelo não utilizou a ferramenta de cotação.");
       }
 
-      const resultadoDaTool = executarFerramenta(
-        usoDeTool.name,
-        usoDeTool.input
-      );
+      const entrada = usoDeTool.args;
+      const resultadoDaTool = executarFerramenta(usoDeTool.name, entrada);
 
       if (resultadoDaTool.erro) {
         throw new Error(`Cupom ${resultadoDaTool.erro}.`);
@@ -185,53 +177,37 @@ export async function consultarCompraComStreaming(pergunta, cupom = "") {
 
       cotacaoValidada = resultadoDaTool;
 
-      // Segunda chamada: resposta estruturada, também transmitida em streaming.
-      const mensagens = [
-        {
-          role: "user",
-          content: `${pergunta}\nExplique os valores da cotação recebida.`
-        },
-        {
-          role: "assistant",
-          content: primeira.content
-        },
-        {
-          role: "user",
-          content: [{
-            type: "tool_result",
-            tool_use_id: usoDeTool.id,
-            content: JSON.stringify(resultadoDaTool)
-          }]
-        }
-      ];
-
-      const segundaStream = client.messages.stream({
+      // Segunda chamada: resposta em JSON estruturado.
+      // Separada da tool calling pois o Gemini não combina ambos na mesma requisição.
+      const segunda = await ai.models.generateContent({
         model: MODELO,
-        max_tokens: 512,
-        system: SYSTEM_PROMPT +
-          " Use exclusivamente os valores da ferramenta. Não invente nem altere valores. " +
-          "Responda com JSON contendo subtotal, desconto, taxaDeRede, total e explicacao.",
-        messages: mensagens,
-        output_config: {
-          format: {
-            type: "json_schema",
-            schema: SCHEMA_COTACAO
-          }
-        }
+        contents:
+          `${pergunta}\n` +
+          `Cotação obtida pela ferramenta: ${JSON.stringify(resultadoDaTool)}\n` +
+          "Responda com subtotal, desconto, taxaDeRede, total e explicacao.",
+        config: {
+          systemInstruction:
+            SYSTEM_PROMPT +
+            " Use exclusivamente os valores da cotação fornecida. " +
+            "Não invente nem altere valores. Explique a cotação em português.",
+          maxOutputTokens: 512,
+          responseMimeType: "application/json",
+          responseJsonSchema: SCHEMA_GEMINI,
+        },
       });
 
-      let texto = "";
-      segundaStream.on("text", trecho => {
-        texto += trecho;
-        process.stdout.write(trecho);
-      });
+      const texto = segunda.text;
 
-      await segundaStream.finalMessage();
-      process.stdout.write("\\n");
+      if (!texto) {
+        throw new Error("O modelo não retornou a avaliação estruturada.");
+      }
 
-      return JSON.parse(texto);
+      const saida = JSON.parse(texto);
+      process.stdout.write(`${JSON.stringify(saida, null, 2)}\n`);
+
+      return saida;
     },
 
-    validar: saida => validarCotacao(saida, cotacaoValidada)
+    validar: (saida) => validarCotacao(saida, cotacaoValidada),
   });
 }

@@ -10,10 +10,9 @@
   "scripts": {
     "test": "node --test",
     "evals": "node evals/runner.js",
-    "checar-chave": "node --env-file=.env src/teste-chave.js",
     "start": "node --env-file=.env src/app.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.70.0"
+    "@google/genai": "3.7.0"
   }
 }
